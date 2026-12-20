@@ -63,26 +63,6 @@
 
 ### 怎么用
 
-```python
-import pandas as pd
-
-a = pd.read_csv("actuals_2026-12-18.csv.gz", dtype={"trip_id": str})
-
-# 终到站准点率（到达晚点 ≤ 5 分钟），按车次字母分组
-term = (a[a.canceled == 0]
-        .sort_values("stop_sequence")
-        .groupby(["trip_id", "start_date"]).tail(1)
-        .dropna(subset=["arr_delay_min"]))
-term = term.assign(kind=term.train_code.str.extract(r"^([A-Z]?)", expand=False))
-print(term.groupby("kind").arr_delay_min
-      .agg(trains="count", on_time=lambda s: (s <= 5).mean(), mean_delay="mean").round(3))
-
-# 只看大屏实测的到站：平均到达晚点最大的 10 个车站
-obs = a[(a.source == "大屏实测") & a.arr_delay_min.notna()]
-print(obs.groupby("stop_name").arr_delay_min.agg(["count", "mean"])
-      .query("count >= 50").sort_values("mean", ascending=False).head(10).round(1))
-```
-
 - **按观测质量取舍**：研究实际运行时，可以只用 `source == "大屏实测"` 的行；研究整条线的晚点传播时，再带上 `推算`。
 - **和静态包关联**：CSV 已经带了图定时刻，一般不需要静态包。要用车站坐标或走行线时，按 `trip_id` + `stop_sequence` 关联**同一时期**的静态包，即在这一天前后发布的 Release 里的 `railmap-gtfs.zip`。静态包只覆盖发布日前后约 10 天。
 - **多天合并**：把多份 CSV 直接拼起来即可。按 `(trip_id, start_date, stop_sequence)` 去重是安全的，正常情况下不会有重复。
