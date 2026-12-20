@@ -6,6 +6,11 @@ Open timetable data for China State Railway passenger trains in GTFS format, pla
 
 > 状态：首个 Release 即将发布。| Status: the first release is coming soon.
 
+## 文档 | Docs
+
+- [每日时刻数据（GTFS 静态包）](docs/timetable.md)：数据怎么来、包括哪些、怎么用
+- [正晚点数据（逐站实际到发 CSV、GTFS-Realtime）](docs/delay.md)：数据怎么来、包括哪些、怎么用
+
 ## 下载 | Download
 
 固定地址（始终指向最新一版）| Stable URL (always the latest release):
