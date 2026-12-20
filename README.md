@@ -37,7 +37,7 @@ https://github.com/scatwang/china-railway-gtfs/releases/latest/download/railmap-
 | `translations.txt` | 站名拼音（`zh-Latn-pinyin`） |
 | `feed_info.txt` / `attributions.txt` | 版本、有效期、数据来源署名 |
 
-**时间窗口**：北京时间当天往前 2 天（包含仍在途的跨夜车）至往后约两周。
+**时间窗口**：北京时间当天往前 2 天（包含仍在途的跨夜车）至往后 7 天，共 10 天。每版都是完整数据集，使用时整份替换上一版。
 
 ## 逐站实际到发 | Actual arrivals & departures
 
