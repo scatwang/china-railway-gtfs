@@ -4,7 +4,7 @@
 
 Open timetable data for China State Railway passenger trains in GTFS format, planned to update daily: stop times, operating days, and **shapes routed along the actual railway network**. Produced by [railmap / yupiao.info](https://yupiao.info).
 
-> 状态：首个 Release 即将发布。| Status: the first release is coming soon.
+> 状态：每日发布静态包与前一天的正晚点 CSV；GTFS-Realtime 已上线。| Status: static feed and previous-day delay CSV released daily; GTFS-Realtime is live.
 
 ## 文档 | Docs
 
@@ -64,7 +64,15 @@ https://github.com/scatwang/china-railway-gtfs/releases/latest/download/railmap-
 
 ## 实时数据 | Realtime
 
-GTFS-Realtime TripUpdate 计划中，上线后在此公布地址。| A GTFS-Realtime TripUpdate feed is planned.
+GTFS-Realtime TripUpdate（当前在途列车的逐站到发晚点）：| GTFS-Realtime TripUpdate feed (per-stop delays of trains in service):
+
+```
+https://yupiao.info/gtfs-rt/trip-updates.pb
+```
+
+- 每 5 分钟换一版，每分钟拉一次即可；同一 IP 超过每分钟 6 次会收到 HTTP 429。| Updated every 5 minutes; polling once a minute is enough (more than 6 requests/min per IP get HTTP 429).
+- 支持 gzip（`Accept-Encoding: gzip`，约 160 KB；不压缩约 1 MB）。| gzip supported (~160 KB; ~1 MB uncompressed).
+- `trip_id` / `start_date` / `stop_sequence` 与静态包一致，字段说明见 [正晚点数据](docs/delay.md#gtfs-realtime-tripupdate)。| Keys match the static feed; see [docs/delay.md](docs/delay.md#gtfs-realtime-tripupdate).
 
 ## 口径与局限 | Caveats
 

@@ -1,13 +1,13 @@
 # 正晚点数据
 
-*Delay data: per-stop actual / predicted arrival and departure delays of China State Railway passenger trains, published daily as CSV (`actuals_<date>.csv.gz`) and planned as a GTFS-Realtime TripUpdate feed. Keys match the static feed (`trip_id`, `start_date`, `stop_sequence`).*
+*Delay data: per-stop actual / predicted arrival and departure delays of China State Railway passenger trains, published daily as CSV (`actuals_<date>.csv.gz`) and as a live GTFS-Realtime TripUpdate feed (`https://yupiao.info/gtfs-rt/trip-updates.pb`). Keys match the static feed (`trip_id`, `start_date`, `stop_sequence`).*
 
 正晚点数据有两种形式：
 
 | 形式 | 内容 | 状态 |
 |---|---|---|
 | 逐站实际到发 CSV `actuals_<日期>.csv.gz` | 某一天所有有观测的列车在各停站的到发晚点，当天结束后封存 | 每个 Release 附一份 |
-| GTFS-Realtime TripUpdate | 当前在途列车的到发晚点，每 5 分钟换一版 | 计划中，上线后公布地址 |
+| GTFS-Realtime TripUpdate | 当前在途列车的到发晚点，每 5 分钟换一版 | 已上线：`https://yupiao.info/gtfs-rt/trip-updates.pb` |
 
 两者用的是同一套数据，键和[静态包](timetable.md)一致：`trip_id` + `start_date` + `stop_sequence`。
 
@@ -67,12 +67,17 @@
 - **和静态包关联**：CSV 已经带了图定时刻，一般不需要静态包。要用车站坐标或走行线时，按 `trip_id` + `stop_sequence` 关联**同一时期**的静态包，即在这一天前后发布的 Release 里的 `railmap-gtfs.zip`。静态包只覆盖发布日前后约 10 天。
 - **多天合并**：把多份 CSV 直接拼起来即可。按 `(trip_id, start_date, stop_sequence)` 去重是安全的，正常情况下不会有重复。
 
-## GTFS-Realtime TripUpdate（计划中）
+## GTFS-Realtime TripUpdate
 
-上线后会在 README 公布地址。格式说明先写在这里，方便提前适配。
+地址：
+
+```
+https://yupiao.info/gtfs-rt/trip-updates.pb
+```
 
 - **格式**：标准 [GTFS-Realtime](https://gtfs.org/realtime/) protobuf，`FeedMessage` 里只有 `TripUpdate`，`incrementality = FULL_DATASET`。
-- **更新**：融合每分钟一次，对外每 **5 分钟**换一版。`header.timestamp` 是这一版的数据时刻；HTTP 响应的 `Cache-Control: max-age` 是离下一版还有几秒，不必拉得比这更勤。
+- **更新**：融合每分钟一次，对外每 **5 分钟**换一版。`header.timestamp` 是这一版的数据时刻，和上次一样就说明还没换版。每分钟拉一次即可；同一 IP 每分钟超过 6 次会收到 HTTP 429。
+- **压缩**：请求时带 `Accept-Encoding: gzip`，约 160 KB；不压缩约 1 MB。
 - **行程**：
   - `trip.trip_id` 和静态包的 `trip_id` 相同，`trip.start_date` 是始发日（`YYYYMMDD`），实体 `id` 是 `trip_id|始发日`；
   - 只包含当天有观测的车；
